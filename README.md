@@ -20,7 +20,7 @@ This repository contains the source code for the AssistX web dashboard and backe
    pip install -r requirements.txt
 4. Run the application:
    python app.py
-5. The dashboard will be accessible at http://localhost:5000 (or your server's IP address).
+5. The dashboard will be accessible at http://localhost:80 (or your server's IP address).
 
 ## Version Information
 Current version: v1.2.0
