@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AssistX - Project Monitoring</title>
+    <meta name="description" content="Project-based aggregation and monitoring for POC locations.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <!-- Background aesthetics -->
+    <div class="bg-blobs">
+        <div class="blob shape-1"></div>
+        <div class="blob shape-2"></div>
+        <div class="blob shape-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass-panel main-header">
+            <div class="header-content">
+                <div class="header-titles">
+                    <h1>🏢 <span class="accent-text">Project</span> Monitoring</h1>
+                    <p class="subtitle">Aggregated status and resource metrics by project groups</p>
+                </div>
+                <div class="header-actions">
+                    <a href="/" class="btn-secondary btn-back" title="Back to Dashboard">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M19 12H5"></path><path d="M12 19l-7-7 7-7"></path></svg>Dashboard
+                    </a>
+                    <a href="/analytics" class="btn-secondary btn-analytics" title="View Analytics">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>Analytics
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Summary Cards -->
+        <section class="analytics-summary">
+            <div class="analytics-card card-total">
+                <div class="analytics-card-icon">🏢</div>
+                <div class="analytics-card-info">
+                    <span class="analytics-card-value" id="stat-projects">—</span>
+                    <span class="analytics-card-label">Total Projects</span>
+                </div>
+            </div>
+            <div class="analytics-card card-online">
+                <div class="analytics-card-icon">🟢</div>
+                <div class="analytics-card-info">
+                    <span class="analytics-card-value" id="stat-online-nodes">—</span>
+                    <span class="analytics-card-label">Online Nodes</span>
+                </div>
+            </div>
+            <div class="analytics-card card-offline">
+                <div class="analytics-card-icon">🔴</div>
+                <div class="analytics-card-info">
+                    <span class="analytics-card-value" id="stat-offline-nodes">—</span>
+                    <span class="analytics-card-label">Offline Nodes</span>
+                </div>
+            </div>
+            <div class="analytics-card card-warning" style="background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2);">
+                <div class="analytics-card-icon" style="background: rgba(16, 185, 129, 0.2); color: #10b981;">🌐</div>
+                <div class="analytics-card-info">
+                    <span class="analytics-card-value" id="stat-total-quota" style="color: #10b981;">—</span>
+                    <span class="analytics-card-label">Total Quota (GB)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Grid for Projects -->
+        <main id="projects-grid" class="clients-grid">
+            <div class="loading-state">
+                <div class="spinner"></div>
+                <p>Aggregating project data...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Template for Project Card -->
+    <template id="project-card-template">
+        <article class="client-card project-card">
+            <div class="card-glow"></div>
+            <div class="card-header">
+                <div class="client-info">
+                    <h2 class="client-name">Project Name</h2>
+                    <div class="client-meta">
+                        <span class="chip" title="Total Nodes"><span class="chip-icon">🖥️</span> <span class="project-nodes-count">0 Nodes</span></span>
+                        <span class="chip" title="Online Status"><span class="chip-icon">⚡</span> <span class="project-online-count">0 Online</span></span>
+                    </div>
+                </div>
+                <div class="status-badge">
+                    <span class="dot"></span>
+                    <span class="text">Status</span>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <div class="metrics-container">
+                    <!-- Avg CPU Metric -->
+                    <div class="metric">
+                        <div class="metric-label">
+                            <span>Avg CPU Usage</span>
+                            <span class="metric-value cpu-text">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill cpu-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Avg Memory Metric -->
+                    <div class="metric">
+                        <div class="metric-label">
+                            <span>Avg RAM Usage</span>
+                            <span class="metric-value mem-text">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill mem-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Total Quota Metric -->
+                <div class="metric quota-status" style="margin-top: 12px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.04);">
+                    <div class="metric-label">
+                        <span>Total Project Quota</span>
+                        <span class="metric-value project-quota-value">0 GB</span>
+                    </div>
+                </div>
+
+                <!-- Individual PC Quota List -->
+                <div class="project-pc-list" style="margin-top: 12px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.06);">
+                    <div style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase; font-family: sans-serif; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 6px;">PC Quota Usage:</div>
+                    <ul class="pc-quota-list" style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px;">
+                        <!-- Items dynamically injected by projects.js -->
+                    </ul>
+                </div>
+            </div>
+        </article>
+    </template>
+
+    <script src="/static/js/projects.js"></script>
+</body>
+</html>
